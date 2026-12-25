@@ -122,3 +122,28 @@ class MigrationTests(unittest.TestCase):
         with patch.object(sys,"argv",["smoke","--out",str(self.base)]):
             with self.assertRaises(FileExistsError):
                 smoke.main()
+
+    def test_two_real_upscale_outputs_are_required(self):
+        p = self.base/"large"
+        p.mkdir()
+        image = Image.new("RGB", (640,880), "white")
+        ImageDraw.Draw(image).rectangle((250,300,350,400),fill="black")
+        image.save(p/"001.png")
+        with self.assertRaisesRegex(ValueError, "002.png"):
+            smoke.check_upscale_output(p)
+        image.save(p/"002.png")
+        with self.assertRaisesRegex(ValueError, "Color"):
+            smoke.check_upscale_output(p)
+        ImageDraw.Draw(image).rectangle((31,42,57,61),fill="blue")
+        image.save(p/"002.png")
+        self.assertEqual(len(smoke.check_upscale_output(p)), 2)
+        image.resize((320,440)).save(p/"002.png")
+        with self.assertRaisesRegex(ValueError, "2x"):
+            smoke.check_upscale_output(p)
+        Image.new("RGB", (640,880), "white").save(p/"002.png")
+        with self.assertRaisesRegex(ValueError, "blank"):
+            smoke.check_upscale_output(p)
+        (p/"additional").mkdir()
+        image.save(p/"additional/001.png")
+        with self.assertRaisesRegex(ValueError, "found 2"):
+            smoke.check_upscale_output(p)

@@ -3,9 +3,13 @@
 param(
     [Parameter(Mandatory=$true)][string]$Volumes,
     [Parameter(Mandatory=$true)][string]$Out,
-    [ValidateSet('cuda13.0','cuda12.6','cpu')][string]$Variant='cuda13.0'
+    [ValidateSet('cuda13.0','cuda12.6','rocm7.2.1','cpu')][string]$Variant='cuda13.0'
 )
 Set-StrictMode -Version Latest
+# A Python or cmd parent can pass PowerShell 7 modules to Windows PowerShell 5.
+if ($PSVersionTable.PSEdition -eq 'Desktop') {
+    Import-Module (Join-Path $PSHOME 'Modules\Microsoft.PowerShell.Utility\Microsoft.PowerShell.Utility.psd1') -Force -ErrorAction Stop
+}
 $ErrorActionPreference='Stop'
 $index=Get-Content -LiteralPath (Join-Path $PSScriptRoot 'manifest.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 if ($index.offline) {throw '已经包含离线引擎'}

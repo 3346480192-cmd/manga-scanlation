@@ -1,23 +1,26 @@
 # 漫画汉化食用手册
 
-[回到首页](../README.md) · [下载 Windows 安装包](https://github.com/3346480192-cmd/manga-scanlation/releases/latest) · [排版与修图规则](../references/scanlation-work-guide.md)
+[回到首页](../README.md) · [分卷安装与显卡选择](offline.md) · [旧版精简包](https://github.com/3346480192-cmd/manga-scanlation/releases/tag/v1.0.0) · [排版与修图规则](../references/scanlation-work-guide.md)
+
+**新用户建议先下载 [01 启动卷](https://github.com/3346480192-cmd/manga-scanlation/releases/download/v1.0.1/MangaScanlation-01-Join.zip)，完整解压，运行 Start.cmd。** 不确定显卡时选择 CPU。个人非商业用途、新电脑没有引擎、准备电脑可以联网时，输入 **1 → 1 → 1** 即可生成 CPU 完整版。把整个 `MangaScanlation-Full-cpu` 文件夹带到目标电脑，双击 `Setup.cmd`。生成目录和真正安装是两个步骤。
 
 ## 先选一条路线
 
 | 你的情况 | 从这里开始 |
 | --- | --- |
-| 电脑已经能运行 Manga Translator UI | [校验安装包](#step1) 后直接 [试跑](#step3) |
-| 新电脑只装了 Codex | [校验安装包](#step1) → [准备引擎与权重](#step2) → [试跑](#step3) |
-| 想搬到不能联网的电脑 | 在联网电脑先[备好离线文件](#offline)，带过去再试跑 |
+| 电脑已经能运行 Manga Translator UI | 解压 01 后进入 Kit 目录[试跑](#step3)。已有 CPU 引擎请加 `-Cpu` |
+| 只有核显、独显或不知道配置 | [分卷版设备表与安装方法](offline.md) |
+| 想搬到不能联网的电脑 | 在联网电脑生成完整文件夹，或[手动下载分卷后离线组装](offline.md) |
+| 使用旧版精简包 | [校验安装包](#step1) → [准备引擎与权重](#step2) → [试跑](#step3) |
 | 已经装好了 | [开始汉化](#use) 或 [只返修一页](#repair) |
 | 安装失败、缺字、没有出图 | [按现象排查](#trouble) |
 
-一台 Windows 电脑需要能使用 Codex、对应的引擎、[微软 VC++ x64 运行库](https://aka.ms/vs/17/release/vc_redist.x64.exe) 和适配的驱动。完整安装建议预留 20 GB 以上空间。实测环境为 Windows x64、RTX 4060 Laptop GPU、CUDA 13.0。CPU 和 CUDA 12.6 可供选择，未在对应硬件上完成整套验证。
+目标电脑需要能使用 Codex、[微软 VC++ x64 运行库](https://aka.ms/vs/17/release/vc_redist.x64.exe) 和适配的驱动。完整安装建议预留至少 25 GB。Windows 上已验证 CPU、CUDA 12.6 和 CUDA 13.0 的本地样张流程。AMD ROCm 限兼容设备，未做 AMD 真机验证。
 
 <a id="step1"></a>
-## 1. 下载安装包
+## 1. 使用 v1.0.0 精简包
 
-在发行页的 **Assets** 下取 `MangaScanlation-Windows-v1.0.0.zip` 和同名 `.sha256`。GitHub 自动生成的 **Source code** 供开发者阅读，不含打包清单和便携字体。
+在 [v1.0.0 发行页](https://github.com/3346480192-cmd/manga-scanlation/releases/tag/v1.0.0)的 **Assets** 下取 `MangaScanlation-Windows-v1.0.0.zip` 和同名 `.sha256`。GitHub 自动生成的 **Source code** 供开发者阅读，不含打包清单和便携字体。
 
 在下载目录打开 PowerShell，执行以下两行。第一行与第二行开头的 64 位十六进制值应一致，大小写无关。
 
@@ -31,12 +34,12 @@ Get-Content -LiteralPath '.\MangaScanlation-Windows-v1.0.0.sha256'
 <a id="step2"></a>
 ## 2. 准备引擎与权重
 
-**已有兼容环境可以跳过这一步。** 公开安装包包含 Skill、安装脚本、检查工具和 16 个字体文件。引擎和模型由各自上游提供。
+**已有兼容环境或已组装 Full 版可以跳过这一步。** 以下适用于自行配置引擎的用户。旧版精简包包含 Skill、安装脚本、检查工具和 16 个字体文件。
 
 1. 从 [Manga Translator UI v3.0.4](https://github.com/hgmzhn/manga-translator-ui/releases/tag/v3.0.4) 下载匹配本机的同一套分卷。显卡选择参见[官方安装说明](https://hgmzhn.github.io/manga-translator-ui/zh/install/release-download)。例如 CUDA 13.0 需要同名的 `.7z.001` 和 `.7z.002`，两者放在一起，用 7-Zip 从第一卷解压即可。
 2. 找到解压后的**引擎根目录**。便携版内有 `packaging\python\python.exe`，源码安装通常有 `.venv\Scripts\python.exe`。下面假设根目录是 `D:\manga-translator-ui`。请按实际位置替换。
 3. **确认修图模型。** 实测的 v3.0.4 CUDA 13 分卷含有 `lamalarge.onnx`，本技能的样张使用 `lama_large_512px.ckpt`。两种文件不能靠改名互换。若新解压的引擎缺少后者，从 [dreMaz 的模型页](https://huggingface.co/dreMaz/AnimeMangaInpainting/blob/ff1a30bac3d13d942ebac7532ccecfba784207a3/lama_large_512px.ckpt) 下载原文件，核对后放到新引擎的 `models\inpainting\` 目录。不要覆盖已有文件。
-4. **低清漫画另外准备放大权重。** 黑白页从 [MangaJaNai 1.0.0](https://github.com/the-database/MangaJaNai/releases/tag/1.0.0) 获取 7 个 `2x_MangaJaNai_*_V1_ESRGAN_*.pth`，放在 `models\upscaling\mangajanai\`。只跑原尺寸样张可以先跳过。彩色页需要另行确认对应模型。MangaJaNai 的许可含非商业用途限制，详见[模型来源与授权](../migration/MODELS.md)。
+4. **低清漫画另外准备放大权重。** 从 [MangaJaNai 1.0.0](https://github.com/the-database/MangaJaNai/releases/tag/1.0.0) 获取 7 个 `2x_MangaJaNai_*_V1_ESRGAN_*.pth` 和彩色 `2x_IllustrationJaNai_V1_ESRGAN_120k.pth`，放在 `models\upscaling\mangajanai\`。也可以从第 03 卷取得这 8 个文件。原尺寸处理可以跳过。放大权重含非商业用途限制，详见[核查表](resources.md)。
 
 检测、OCR 和修图这三项是样张要用的基本权重。可先在 PowerShell 里检查。
 
@@ -116,7 +119,7 @@ foreach ($name in $needed) {
 <a id="offline"></a>
 ## 离线换机
 
-在联网电脑上下载本项目的发行 ZIP、与目标机匹配的官方引擎分卷、缺少的修图和放大权重。最简单的办法是将这些原文件一起复制，在新电脑照第 2 和第 3 步操作。
+优先使用[分卷生成器](offline.md)。在联网电脑上按目标电脑选型，下载并组装完整包。下方是旧版精简包用户的手工方法。
 
 已经有 **v3.0.4 原始分卷**时，也可以在解压后的技能安装包根目录合并分卷，生成一个新目录。
 

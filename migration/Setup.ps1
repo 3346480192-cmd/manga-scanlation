@@ -5,9 +5,14 @@ param(
     [string]$DataDir = (Join-Path $env:LOCALAPPDATA 'MangaScanlation'),
     [switch]$Cpu,
     [switch]$CheckOnly,
+    [switch]$CheckUpscale,
     [switch]$NonInteractive
 )
 Set-StrictMode -Version Latest
+# A Python or cmd parent can pass PowerShell 7 modules to Windows PowerShell 5.
+if ($PSVersionTable.PSEdition -eq 'Desktop') {
+    Import-Module (Join-Path $PSHOME 'Modules\Microsoft.PowerShell.Utility\Microsoft.PowerShell.Utility.psd1') -Force -ErrorAction Stop
+}
 $ErrorActionPreference = 'Stop'
 $base = Join-Path $PSScriptRoot 'manga-scanlation'
 $index = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'manifest.json') -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -31,6 +36,20 @@ function Test-KitFile([string]$File, [string]$Expected) {
     }
 }
 
+function Publish-InstallDirectory([string]$Source, [string]$Target) {
+    # Windows can hold a handle briefly after a large archive is extracted.
+    for ($attempt=0; $attempt -le 12; $attempt++) {
+        try {
+            [IO.Directory]::Move($Source, $Target)
+            return
+        } catch {
+            if ($attempt -eq 12 -or (Test-Path -LiteralPath $Target) -or
+                !(Test-Path -LiteralPath $Source -PathType Container)) { throw }
+            Start-Sleep -Milliseconds 750
+        }
+    }
+}
+
 function Expand-OfflineEngine([string]$Target) {
     if (Test-Path -LiteralPath $Target) {throw "禁止覆盖已有引擎。请用 -Engine 指定可用目录。$Target"}
     $new = "$Target.partial-$([guid]::NewGuid().ToString('N'))"
@@ -49,7 +68,7 @@ function Expand-OfflineEngine([string]$Target) {
     foreach ($item in $index.files.PSObject.Properties) {
         if (!$item.Name.StartsWith('offline/models/')) {continue}
         $rel = $item.Name.Substring('offline/'.Length)
-        if ($rel -notmatch '^models/(inpainting/lama_large_512px\.ckpt|upscaling/mangajanai/2x_MangaJaNai_[0-9]+p_V1_ESRGAN_[0-9]+k\.pth)$') {
+        if ($rel -notmatch '^models/(inpainting/lama_large_512px\.ckpt|upscaling/mangajanai/2x_(MangaJaNai_[0-9]+p_V1_ESRGAN_[0-9]+k|IllustrationJaNai_V1_ESRGAN_120k)\.pth)$') {
             throw "未核准的模型路径 $rel"
         }
         $to = Join-Path $new $rel
@@ -62,7 +81,10 @@ function Expand-OfflineEngine([string]$Target) {
     if ($index.files.PSObject.Properties['offline/MODELS.md']) {
         [IO.File]::Copy((Join-Path $PSScriptRoot 'offline/MODELS.md'), (Join-Path $new 'models/SCANLATION-MODELS.md'), $false)
     }
-    [IO.Directory]::Move($new, $Target)
+    if ($index.files.PSObject.Properties['offline/CC-BY-NC-SA-4.0.txt']) {
+        [IO.File]::Copy((Join-Path $PSScriptRoot 'offline/CC-BY-NC-SA-4.0.txt'), (Join-Path $new 'models/CC-BY-NC-SA-4.0.txt'), $false)
+    }
+    Publish-InstallDirectory $new $Target
 }
 
 if (!$CheckOnly -and (Test-Path -LiteralPath $Destination)) {
@@ -81,9 +103,12 @@ foreach ($required in @('SKILL.md','scripts/migration_check.py','scripts/scanlat
                         'scripts/scanlation_helper.py')) {
     if ($payload -notcontains $required) {throw "清单不完整 $required"}
 }
-if ($env:SCANLATION_ENGINE -and !$Engine) { $Engine = $env:SCANLATION_ENGINE }
+if ($env:SCANLATION_ENGINE -and !$Engine -and !$index.offline) { $Engine = $env:SCANLATION_ENGINE }
+if ($index.offline -and ($env:SCANLATION_ENGINE -or $env:SCANLATION_CPU)) {
+    throw '检测到环境变量 SCANLATION_ENGINE 或 SCANLATION_CPU。请先检查设置，避免新安装的引擎和设备偏好在使用时被旧值覆盖。'
+}
 if (!$Engine -and $index.offline) {
-    if ($index.offline -notin @('cpu-v3.0.4','cuda12.6-v3.0.4','cuda13.0-v3.0.4')) {throw '未知离线引擎版本'}
+    if ($index.offline -notin @('cpu-v3.0.4','cuda12.6-v3.0.4','cuda13.0-v3.0.4','rocm7.2.1-v3.0.4')) {throw '未知离线引擎版本'}
     if ($index.offline -eq 'cpu-v3.0.4') { $Cpu = [switch]::Present }
     $Engine = Join-Path $DataDir ('engine-' + $index.offline)
     if (!(Test-Path -LiteralPath $Engine)) {
@@ -138,7 +163,7 @@ $local = @{schema=1; engine=$Engine; cpu=$Cpu.IsPresent; revision=$index.revisio
 $pending = $stage
 if (!$CheckOnly) {
     # Resolve fonts at their permanent paths. SKILL.md is the activation marker.
-    [IO.Directory]::Move($stage, $Destination)
+    Publish-InstallDirectory $stage $Destination
     $stage = $Destination
 }
 Write-Host "解释器 $python"
@@ -148,7 +173,12 @@ $oldCpu=$env:SCANLATION_CPU
 try {
     $env:SCANLATION_ENGINE=$null
     $env:SCANLATION_CPU=$null
-    & $python -B -X utf8 -I (Join-Path $stage 'scripts\migration_check.py') --out $log
+    $extra = @()
+    if ($CheckUpscale -or ($index.offline -and $index.files.PSObject.Properties['offline/models/upscaling/mangajanai/2x_IllustrationJaNai_V1_ESRGAN_120k.pth'])) {
+        $extra += '--check-upscale'
+        Write-Host '额外试跑黑白与彩色两张 2× 放大样张。CPU 运行需要更长时间。'
+    }
+    & $python -B -X utf8 -I (Join-Path $stage 'scripts\migration_check.py') --out $log @extra
     if ($LASTEXITCODE -ne 0) {throw "试跑失败，未启用技能。检查 $log\result.json 和各步 stderr，参看 README.md"}
     $report = Get-Content -LiteralPath (Join-Path $log 'result.json') -Encoding UTF8 -Raw | ConvertFrom-Json
     if ($report.pipeline_verified -ne $true) {throw '没有取得完整试跑证据'}
@@ -166,4 +196,4 @@ if (!$CheckOnly) {
 } else {
     Write-Host '仅完成试跑，未注册 Skill。'
 }
-Write-Host "请目检三栏图 $log\tri\inpaint-001.png 。样张通过不代表全部漫画和放大模型可用。"
+Write-Host "请目检三栏图 $log\tri\inpaint-001.png 。样张通过不代表全部漫画或所有模型均已验证。"

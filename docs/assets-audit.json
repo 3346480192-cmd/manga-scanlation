@@ -1,0 +1,90 @@
+{
+  "archive_sha256": "16d2f025c2e5d31902e1fafc3f3ecd76f5ccf905f88073828ce6a13940226466",
+  "description": "Selected files inside upstream CUDA 13 v3.0.4. Hashes only, not permission to redistribute.",
+  "files": {
+    "fonts/anime_ace.ttf": {
+      "size": 108036,
+      "sha256": "e3e311d48c305e79757cc0051aca591b735eb57002f78035969cbfc5ca4a5125"
+    },
+    "fonts/anime_ace_3.ttf": {
+      "size": 58236,
+      "sha256": "e9b7c40b5389c511a950234fe0add8a11da9563b468e0e8a88219ccbf2257f83"
+    },
+    "fonts/Arial-Unicode-Regular.ttf": {
+      "size": 23892708,
+      "sha256": "14f28249244f00c13348cb211c8a83c3e6e44dcf1874ebcb083efbfc0b9d5387"
+    },
+    "fonts/comic shanns 2.ttf": {
+      "size": 73988,
+      "sha256": "64590b794cab741937889d379b205ae126ca4f3ed5cbe4f19839d2bfac246da6"
+    },
+    "fonts/msgothic.ttc": {
+      "size": 9176636,
+      "sha256": "ef9044f54896c6d045a425e62e38b3232d49facc5549a12837d077ff0bf74298"
+    },
+    "fonts/msyh.ttc": {
+      "size": 19647736,
+      "sha256": "e4b3b9d058750fb80899c24f68e35beda606ca92694eff0e9f7f91eec7a846aa"
+    },
+    "models/detection/detect-20241225.ckpt": {
+      "size": 308380176,
+      "sha256": "67ce1c4ed4793860f038c71189ba9630a7756f7683b1ee5afb69ca0687dc502e"
+    },
+    "models/inpainting/lamalarge.onnx": {
+      "size": 207482655,
+      "sha256": "107c8306ac1d27c83638d6535846986542dfe2707f1498b1ac9be25b4a963864"
+    },
+    "models/ocr/alphabet-all-v5.txt": {
+      "size": 95997,
+      "sha256": "c1295ae1962e69e35b5b225a0405d1f3432e368c9941d23bfd3acda12654da33"
+    },
+    "models/ocr/alphabet-all-v7.txt": {
+      "size": 232923,
+      "sha256": "17413a30f6872c06e26cc4ff2ef2e367177b29845f55ba429a5c7ecc243e5e79"
+    },
+    "models/ocr/ch_PP-OCRv5_rec_server_infer.onnx": {
+      "size": 84577022,
+      "sha256": "e09385400eaaaef34ceff54aeb7c4f0f1fe014c27fa8b9905d4709b65746562a"
+    },
+    "models/ocr/korean_PP-OCRv5_rec_mobile_infer.onnx": {
+      "size": 13488748,
+      "sha256": "cd6e2ea50f6943ca7271eb8c56a877a5a90720b7047fe9c41a2e541a25773c9b"
+    },
+    "models/ocr/ocr-ctc.ckpt": {
+      "size": 169075247,
+      "sha256": "8b0837a24da5fde96c23ca47bb7abd590cd5b185c307e348c6e0b7238178ed89"
+    },
+    "models/ocr/ocr_ar_48px.ckpt": {
+      "size": 204290192,
+      "sha256": "29daa46d080818bb4ab239a518a88338cbccff8f901bef8c9db191a7cb97671d"
+    },
+    "models/ocr/ppocrv5_dict.txt": {
+      "size": 74012,
+      "sha256": "d1979e9f794c464c0d2e0b70a7fe14dd978e9dc644c0e71f14158cdf8342af1b"
+    },
+    "models/ocr/ppocrv5_korean_dict.txt": {
+      "size": 47451,
+      "sha256": "a88071c68c01707489baa79ebe0405b7beb5cca229f4fc94cc3ef992328802d7"
+    },
+    "packaging/python/Lib/site-packages/onnxruntime/datasets/logreg_iris.onnx": {
+      "size": 670,
+      "sha256": "8224784c98d73412d9fd99abcd57a38568bd590980d0fbe5916464531c52e8fc"
+    },
+    "packaging/python/Lib/site-packages/onnxruntime/datasets/mul_1.onnx": {
+      "size": 130,
+      "sha256": "71f431c4e9321ec6fbeb158d02ed240459a7dcc98673fa79a4f439ce42efaf10"
+    },
+    "packaging/python/Lib/site-packages/onnxruntime/datasets/sigmoid.onnx": {
+      "size": 103,
+      "sha256": "5340aba67a7e3475162ad794378af55f1718f55f9a5d74b4af60ecc7f7a624b6"
+    },
+    "packaging/python/Lib/site-packages/pythainlp/corpus/thai2rom_decoder.onnx": {
+      "size": 2958688,
+      "sha256": "4fdf18bb2aba1f23aee87baa3c0a7901bfe8ccc1c484b411db19e52a57d26ce7"
+    },
+    "packaging/python/Lib/site-packages/pythainlp/corpus/thai2rom_encoder.onnx": {
+      "size": 1107694,
+      "sha256": "f087f9c5c568a6bcbd0279850a25ab1996ecade69dcab687d122e7d1e0848909"
+    }
+  }
+}

@@ -1,12 +1,14 @@
-# Personal offline model supplement
+# Offline model supplement · notices and attribution
 
-These files are unchanged copies for personal noncommercial use. SHA-256 hashes and relative paths are recorded in the kit manifest. They are separate from the engine release. Keep this notice with the files.
+The weights are unchanged. Hashes and relative paths are recorded in the kit manifest. They are separate from the engine release. Keep this notice with the files. The project MIT license does not cover third-party resources.
 
-## MangaJaNai 2× grayscale
+## MangaJaNai and IllustrationJaNai 2×
 
-Creator: the-database. [MangaJaNai version 1.0.0](https://github.com/the-database/MangaJaNai/releases/tag/1.0.0). Seven original ESRGAN weights for page heights 1200, 1300, 1400, 1500, 1600, 1920 and 2048. No modifications or implied endorsement.
+Creator: the-database. [MangaJaNai version 1.0.0](https://github.com/the-database/MangaJaNai/releases/tag/1.0.0). Seven original ESRGAN weights for grayscale page heights 1200, 1300, 1400, 1500, 1600, 1920 and 2048 from [MangaJaNai_V1_ModelsOnly.zip](https://github.com/the-database/MangaJaNai/releases/download/1.0.0/MangaJaNai_V1_ModelsOnly.zip). One color weight 2x_IllustrationJaNai_V1_ESRGAN_120k.pth from [IllustrationJaNai_V1_ModelsOnly.zip](https://github.com/the-database/MangaJaNai/releases/download/1.0.0/IllustrationJaNai_V1_ModelsOnly.zip). No modifications or implied endorsement.
 
-[Upstream license](https://github.com/the-database/MangaJaNai/blob/main/LICENSE) · [Creative Commons Attribution-NonCommercial 4.0 International](https://creativecommons.org/licenses/by-nc/4.0/legalcode). Attribution and noncommercial use are required.
+[License at tag 1.0.0](https://github.com/the-database/MangaJaNai/blob/1.0.0/LICENSE) · [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode). Credit the author, keep the link and notices, indicate changes and use only for noncommercial purposes. If sharing adaptations, use the same license or a compatible license as permitted under its terms. No warranty. No changes were made to these weights.
+
+Correction for the December 2026 offline ZIP identified by SHA-256 16d2f025c2e5d31902e1fafc3f3ecd76f5ccf905f88073828ce6a13940226466: its embedded note linked the upstream default branch. Retain this correction with that historical archive. The above release-specific notice applies to the seven weights.
 
 ## AnimeMangaInpainting
 

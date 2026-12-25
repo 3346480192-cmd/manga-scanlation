@@ -45,11 +45,13 @@ class PackagingTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 build_kit.add_weights(self.root, self.root/"out2")
 
-    def test_public_supplement_only_contains_eight_named_weights(self):
+    def test_public_supplement_only_contains_nine_named_weights(self):
         catalog = json.loads((build_kit.HERE/"model-hashes.json").read_text())
-        self.assertEqual(len(catalog),8)
+        self.assertEqual(len(catalog),9)
+        self.assertEqual(catalog["upscaling/mangajanai/2x_IllustrationJaNai_V1_ESRGAN_120k.pth"],
+                         "5f49a71d3cd0000a51ed0e3adfe5c11824740f1c58f7cb520d8d2d1e924c2b88")
         self.assertEqual(catalog["inpainting/lama_large_512px.ckpt"],
                          "11d30fbb3000fb2eceae318b75d9ced9229d99ae990a7f8b3ac35c8d31f2c935")
         for name, digest in catalog.items():
-            self.assertRegex(name, r"^(inpainting/lama_large_512px\.ckpt|upscaling/mangajanai/2x_MangaJaNai_\d+p_V1_ESRGAN_\d+k\.pth)$")
+            self.assertRegex(name, r"^(inpainting/lama_large_512px\.ckpt|upscaling/mangajanai/2x_(MangaJaNai_\d+p_V1_ESRGAN_\d+k|IllustrationJaNai_V1_ESRGAN_120k)\.pth)$")
             self.assertRegex(digest, r"^[a-f0-9]{64}$")

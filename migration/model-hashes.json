@@ -1,5 +1,6 @@
 {
   "inpainting/lama_large_512px.ckpt": "11d30fbb3000fb2eceae318b75d9ced9229d99ae990a7f8b3ac35c8d31f2c935",
+  "upscaling/mangajanai/2x_IllustrationJaNai_V1_ESRGAN_120k.pth": "5f49a71d3cd0000a51ed0e3adfe5c11824740f1c58f7cb520d8d2d1e924c2b88",
   "upscaling/mangajanai/2x_MangaJaNai_1200p_V1_ESRGAN_70k.pth": "43b784f674bdbf89886a62a64cd5f8d8df92caf4d861bdf4d47dad249ede0267",
   "upscaling/mangajanai/2x_MangaJaNai_1300p_V1_ESRGAN_75k.pth": "15ca3c0f75f97f7bf52065bf7c9b8d602de94ce9e3b078ac58793855eed18589",
   "upscaling/mangajanai/2x_MangaJaNai_1400p_V1_ESRGAN_70k.pth": "a940ad8ebcf6bea5580f2f59df67deb009f054c9b87dbbc58c2e452722f34858",

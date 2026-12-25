@@ -59,7 +59,39 @@ def check_pixels(src, clean, final):
     return {"dark_pixels": ink, "lettering_bounds": diff}
 
 
-def run(out, result):
+def upscale_fixtures(img, folder):
+    from PIL import Image
+    folder.mkdir()
+    with Image.open(img) as source:
+        gray = source.convert("L").resize((320, 440), Image.Resampling.LANCZOS)
+    gray.save(folder / "001.png")
+    # Strongly separated channels exercise the color-model path, not a gray RGB file.
+    Image.merge("RGB", (gray, gray.point(lambda x: x * .36),
+                        gray.point(lambda x: (255-x) * .65))).save(folder / "002.png")
+
+
+def check_upscale_output(folder):
+    from PIL import Image
+    results = {}
+    for name in ("001.png", "002.png"):
+        matches = list(folder.rglob(name))
+        if len(matches) != 1:
+            raise ValueError(f"Expected one upscale output {name}, found {len(matches)}")
+        with Image.open(matches[0]) as im:
+            im.load()
+            if im.size != (640,880) or im.convert("L").getextrema()[1] - im.convert("L").getextrema()[0] < 60:
+                raise ValueError(f"Unexpected or blank 2x image: {name}")
+            if name == "002.png":
+                r, _, b = im.convert("RGB").split()
+                from PIL import ImageChops
+                if ImageChops.difference(r,b).getextrema()[1] < 60:
+                    raise ValueError("Color was lost during upscaling")
+            results[name] = {"width": im.width, "height": im.height,
+                             "sha256": hashlib.sha256(matches[0].read_bytes()).hexdigest()}
+    return results
+
+
+def run(out, result, check_upscale=False):
     engine = engine_root()
     py = interpreter(engine)
     if not py.is_file() or not py.samefile(sys.executable):
@@ -97,6 +129,11 @@ def run(out, result):
     fixture(img, font)
     cfg = out/"configs"
     step("configs", "prepare-configs", "--work-dir", cfg, "--font", font)
+    if check_upscale:
+        upscale_fixtures(img, out/"small")
+        step("upscale", "local", "-i", out/"small", "-o", out/"large",
+             "--config", cfg/"upscale_only.json", "-v", guard=True)
+        result["upscale"] = check_upscale_output(out/"large")
     step("extract", "local", "-i", img, "--config", cfg/"extract_raw.json", "-v", guard=True)
     base = out/"baseline.json"
     args = ("--input", img)
@@ -141,14 +178,16 @@ def run(out, result):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path, required=True)
-    out = parser.parse_args().out.resolve()
+    parser.add_argument("--check-upscale", action="store_true")
+    options = parser.parse_args()
+    out = options.out.resolve()
     if out.is_relative_to(engine_root()):
         raise ValueError("Choose an output outside the engine")
     out.mkdir(parents=True, exist_ok=False)
     result = {"steps": {}, "pipeline_verified": False, "visual_status": "needs_review"}
     start = time.perf_counter()
     try:
-        run(out, result)
+        run(out, result, options.check_upscale)
     except Exception as exc:
         result["error"] = str(exc)
         print(exc, file=sys.stderr)
