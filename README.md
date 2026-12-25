@@ -43,3 +43,7 @@
 ## 深入阅读
 
 [作业标准](references/scanlation-work-guide.md) · [命令与工程格式](references/schema_and_rules.md) · [换机诊断](references/windows-migration.md) · [开发与构建](docs/maintenance.md) · [模型来源与授权](migration/MODELS.md)
+
+## 许可
+
+本项目的原创代码和文档采用 [MIT 许可证](LICENSE)。随包字体遵循 [SIL OFL 1.1](migration/OFL.txt)，版权声明见发行包中的 `portable-fonts/OFL.txt`。外部引擎、模型和漫画素材遵循各自的许可。若用于商业项目，请单独核对资源授权，特别是 MangaJaNai 的非商业限制。

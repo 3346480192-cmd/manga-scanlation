@@ -102,7 +102,7 @@ def build(output, source, volumes, trial=False, models=None):
             names.extend(required)
         for name in sorted(set(names)):
             f = Path(name)
-            if not (name=="SKILL.md" or (len(f.parts)==2 and
+            if not (name in {"SKILL.md", "LICENSE"} or (len(f.parts)==2 and
                     f.suffix in {"scripts": [".py", ".ps1"], "tests": [".py"], "configs": [".json"],
                                  "references": [".md"]}.get(f.parts[0], []))):
                 continue
@@ -112,6 +112,7 @@ def build(output, source, volumes, trial=False, models=None):
             target.write_bytes(data)
         if missing := sorted(n for n in required if not (skill/n).is_file()):
             raise ValueError(f"Required files missing from package: {missing}")
+        shutil.copyfile(skill/"LICENSE", kit/"LICENSE")
         for name in ("README.md","Setup.cmd","Setup.ps1","PrepareOffline.ps1"):
             data = (HERE/name).read_text(encoding="utf-8-sig")
             if name != "README.md":
