@@ -1,0 +1,10 @@
+{
+  "inpainting/lama_large_512px.ckpt": "11d30fbb3000fb2eceae318b75d9ced9229d99ae990a7f8b3ac35c8d31f2c935",
+  "upscaling/mangajanai/2x_MangaJaNai_1200p_V1_ESRGAN_70k.pth": "43b784f674bdbf89886a62a64cd5f8d8df92caf4d861bdf4d47dad249ede0267",
+  "upscaling/mangajanai/2x_MangaJaNai_1300p_V1_ESRGAN_75k.pth": "15ca3c0f75f97f7bf52065bf7c9b8d602de94ce9e3b078ac58793855eed18589",
+  "upscaling/mangajanai/2x_MangaJaNai_1400p_V1_ESRGAN_70k.pth": "a940ad8ebcf6bea5580f2f59df67deb009f054c9b87dbbc58c2e452722f34858",
+  "upscaling/mangajanai/2x_MangaJaNai_1500p_V1_ESRGAN_90k.pth": "d91f2d247fa61144c1634a2ba46926acd3956ae90d281a5bed6655f8364a5b2c",
+  "upscaling/mangajanai/2x_MangaJaNai_1600p_V1_ESRGAN_90k.pth": "6f5923f812dbc5d6aeed727635a21e74cacddce595afe6135cbd95078f6eee44",
+  "upscaling/mangajanai/2x_MangaJaNai_1920p_V1_ESRGAN_70k.pth": "1ad4aa6f64684baa430da1bb472489bff2a02473b14859015884a3852339c005",
+  "upscaling/mangajanai/2x_MangaJaNai_2048p_V1_ESRGAN_95k.pth": "146cd009b9589203a8444fe0aa7195709bb5b9fdeaca3808b7fbbd5538f94c41"
+}

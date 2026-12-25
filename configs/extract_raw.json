@@ -1,0 +1,44 @@
+{
+  "translator": {
+    "translator": "none",
+    "target_lang": "CHS"
+  },
+  "detector": {
+    "detector": "default"
+  },
+  "ocr": {
+    "ocr": "48px"
+  },
+  "inpainter": {
+    "inpainter": "lama_large",
+    "inpainting_precision": "fp32"
+  },
+  "colorizer": {
+    "colorizer": "none"
+  },
+  "upscale": {
+    "upscaler": "realcugan",
+    "upscale_ratio": null
+  },
+  "render": {
+    "renderer": "default",
+    "optimize_line_breaks": false,
+    "disable_system_fonts": true
+  },
+  "cli": {
+    "use_gpu": true,
+    "format": "png",
+    "batch_concurrent": false,
+    "template": true,
+    "save_text": true,
+    "load_text": false,
+    "export_from_local_json": false,
+    "upscale_only": false,
+    "colorize_only": false,
+    "inpaint_only": false,
+    "translate_only": false,
+    "render_only": false,
+    "export_editable_psd": false,
+    "psd_script_only": false
+  }
+}
